@@ -1,0 +1,64 @@
+package com.lazareer.ai.dailytasks.presentation
+
+import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
+import dev.icerock.moko.mvvm.viewmodel.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.*
+
+class TaskBoardViewModel(
+    private val getTasksUseCase: GetTasksUseCase
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(TaskBoardState())
+    val state = _state.asStateFlow()
+
+    // We need to keep track of the currently displayed week/date range
+    private var currentViewStartDate: LocalDate
+    private var currentViewEndDate: LocalDate
+
+    init {
+        // Default to the current week on initial load
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val dayOfWeek = today.dayOfWeek
+        // Calculate Monday of the current week (assuming week starts on Monday)
+        currentViewStartDate = today.minus(dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
+        currentViewEndDate = currentViewStartDate.plus(6, DateTimeUnit.DAY)
+
+        loadTasksForCurrentRange()
+    }
+
+    private fun loadTasksForCurrentRange() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+
+            getTasksUseCase(currentViewStartDate, currentViewEndDate)
+                .onSuccess { tasksMap ->
+                    _state.update { it.copy(isLoading = false, groupedTasks = tasksMap) }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(isLoading = false, error = error.message ?: "Unknown error") }
+                }
+        }
+    }
+
+    // Public function to be called by the UI to refresh data
+    fun refreshTasks() {
+        loadTasksForCurrentRange()
+    }
+
+    // Example functions for UI to navigate between weeks
+    fun loadNextWeek() {
+        currentViewStartDate = currentViewStartDate.plus(1, DateTimeUnit.WEEK)
+        currentViewEndDate = currentViewEndDate.plus(1, DateTimeUnit.WEEK)
+        loadTasksForCurrentRange()
+    }
+
+    fun loadPreviousWeek() {
+        currentViewStartDate = currentViewStartDate.minus(1, DateTimeUnit.WEEK)
+        currentViewEndDate = currentViewEndDate.minus(1, DateTimeUnit.WEEK)
+        loadTasksForCurrentRange()
+    }
+}
