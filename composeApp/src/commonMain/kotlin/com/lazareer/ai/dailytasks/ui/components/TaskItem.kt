@@ -74,16 +74,42 @@ private fun getPriorityColor(priority: Int): Color {
 @Preview
 @Composable
 private fun TaskItemPreview() {
-    TaskItem(
-        task = Task(
-            id = "1",
-            title = "Sample Task",
-            isCompleted = true,
-            priority = 0,
-            description = null,
-            startDate = LocalDate(2023, 1, 1),
-            endDate = null
-        ),
-    )
+    Column(
+        verticalArrangement = Arrangement.spacedBy(20.dp, alignment = Alignment.Top)
+    ) {
+        TaskItem(
+            task = Task(
+                id = "1",
+                title = "Sample Task",
+                isCompleted = false,
+                priority = 0,
+                description = null,
+                startDate = LocalDate(2023, 1, 1),
+                endDate = null
+            ),
+        )
+        TaskItem(
+            task = Task(
+                id = "1",
+                title = "Sample Task",
+                isCompleted = true,
+                priority = 1,
+                description = null,
+                startDate = LocalDate(2023, 1, 1),
+                endDate = null
+            ),
+        )
+        TaskItem(
+            task = Task(
+                id = "1",
+                title = "Sample Task",
+                isCompleted = true,
+                priority = 2,
+                description = null,
+                startDate = LocalDate(2023, 1, 1),
+                endDate = null
+            ),
+        )
+    }
 
 }

@@ -24,27 +24,24 @@ class GetTasksUseCase(
 
             while (currentDate <= viewEndDate) {
                 val activeTasksForDay = allTasks.filter { task ->
-                    // Warunek 1: Zadanie musi się już zacząć, aby było brane pod uwagę.
-                    val hasStarted = currentDate >= task.startDate
-                    if (!hasStarted) {
+                    // Basic condition: do not show the task before its start date.
+                    if (currentDate < task.startDate) {
                         false
+                    } else if (task.isCompleted) {
+                        // COMPLETED TASK: Show only within its date range.
+                        currentDate <= task.endDate!!
                     } else {
-                        // Jeśli zadanie się zaczęło, sprawdzamy, czy nie powinno być ukryte.
-                        if (task.isCompleted) {
-                            // ZADANIE ZAKOŃCZONE: jest widoczne tylko w swoim zakresie dat.
-                            currentDate <= task.endDate!!
-                        } else {
-                            // ZADANIE NIEZAKOŃCZONE (W TOKU):
-                            // Kiedy je ukryć? TYLKO jeśli jest to zadanie "przenoszone" z przeszłości
-                            // i próbujemy je wyświetlić w przyszłości.
-                            val isRolloverTask = task.startDate <= today
-                            val isFutureDay = currentDate > today
+                        // UNCOMPLETED TASK: We consider two cases.
+                        val isFutureTask = task.startDate > today
 
-                            if (isRolloverTask && isFutureDay) {
-                                false // Ukryj zadanie "przenoszone" w przyszłości.
-                            } else {
-                                true // Pokaż we wszystkich innych przypadkach (np. przyszłe zadanie w przyszłym dniu).
-                            }
+                        if (isFutureTask) {
+                            // CASE 1: FUTURE TASK
+                            // Show it ONLY on its start date.
+                            currentDate == task.startDate
+                        } else {
+                            // CASE 2: "CARRIED OVER" TASK (from the past or today)
+                            // Show it up to and including today.
+                            currentDate <= today
                         }
                     }
                 }
