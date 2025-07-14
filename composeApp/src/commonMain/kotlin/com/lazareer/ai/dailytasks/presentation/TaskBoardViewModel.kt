@@ -2,6 +2,7 @@ package com.lazareer.ai.dailytasks.presentation
 
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
+import com.lazareer.ai.dailytasks.domain.usecase.DeleteTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import dev.icerock.moko.mvvm.viewmodel.ViewModel
@@ -14,6 +15,7 @@ import kotlinx.datetime.*
 class TaskBoardViewModel(
     private val getTasksUseCase: GetTasksUseCase,
     private val updateTaskStatusUseCase: UpdateTaskStatusUseCase,
+    private val deleteTaskUseCase: DeleteTaskUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TaskBoardState())
@@ -72,7 +74,7 @@ class TaskBoardViewModel(
             TaskAction.MARK_ABANDONED -> updateStatus(task, TaskStatus.ABANDONED)
             TaskAction.RESTORE -> updateStatus(task, TaskStatus.IN_PROGRESS)
             TaskAction.EDIT -> { /* TODO */ }
-            TaskAction.DELETE -> { /* TODO */ }
+            TaskAction.DELETE -> deleteTask(task.id)
         }
     }
 
@@ -81,6 +83,19 @@ class TaskBoardViewModel(
             updateTaskStatusUseCase(task, newStatus)
                 .onSuccess { loadTasksForCurrentRange() }
                 .onFailure { /* error handling */ }
+        }
+    }
+
+    private fun deleteTask(taskId: String) {
+        viewModelScope.launch {
+            deleteTaskUseCase(taskId)
+                .onSuccess {
+                    // On successful deletion, refresh the task board
+                    loadTasksForCurrentRange()
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(error = error.message ?: "Failed to delete task") }
+                }
         }
     }
 }

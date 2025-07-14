@@ -11,7 +11,7 @@ import kotlinx.datetime.*
  */
 class FakeTaskApi {
 
-    private val tasks: List<TaskDto>
+    private val tasks: MutableList<TaskDto>
 
     init {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -19,7 +19,7 @@ class FakeTaskApi {
         val twoDaysAgo = today.minus(2, DateTimeUnit.DAY)
         val tomorrow = today.plus(1, DateTimeUnit.DAY)
 
-        tasks = listOf(
+        tasks = mutableListOf(
             TaskDto(
                 id = "1",
                 title = "Zaprojektować bazę danych",
@@ -72,5 +72,19 @@ class FakeTaskApi {
         // Simulate network delay
         kotlinx.coroutines.delay(500) // 0.5 sekundy opóźnienia
         return tasks
+    }
+
+    suspend fun updateTask(taskDto: TaskDto) {
+        tasks.find { it.id == taskDto.id }?.let {
+            tasks[tasks.indexOf(it)] = taskDto
+        }
+    }
+
+    suspend fun deleteTask(taskId: String) {
+        kotlinx.coroutines.delay(200)
+        val removed = tasks.removeAll { it.id == taskId }
+        if (!removed) {
+            println("Error: Task with id $taskId not found for deletion.")
+        }
     }
 }

@@ -65,7 +65,8 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                             DayColumn(
                                 date = date,
                                 tasks = tasksForDay,
-                                modifier = Modifier.fillParentMaxHeight().width(250.dp) // Fixed width for each day column
+                                modifier = Modifier.fillParentMaxHeight().width(250.dp), // Fixed width for each day column
+                                onTaskAction = viewModel::onTaskAction
                             )
                         }
                     }

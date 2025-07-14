@@ -4,6 +4,7 @@ import com.lazareer.ai.dailytasks.data.remote.ApiClient
 import com.lazareer.ai.dailytasks.data.remote.FakeTaskApi
 import com.lazareer.ai.dailytasks.data.remote.dto.TaskDto
 import com.lazareer.ai.dailytasks.data.remote.dto.toDomain
+import com.lazareer.ai.dailytasks.data.remote.dto.toDto
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import com.lazareer.ai.dailytasks.domain.repository.TaskRepository
@@ -58,26 +59,39 @@ class TaskRepositoryImpl(
     }
 
     override suspend fun updateTask(task: Task): Result<Task> {
-        return runCatching {
-            val requestBody = TaskDto(
-                id = task.id,
-                title = task.title,
-                description = task.description,
-                status = task.status.name,
-                priority = task.priority,
-                startDate = task.startDate.toString(),
-                endDate = task.endDate?.toString()
-            )
-            client.put("tasks/${task.id}") { // Assuming endpoint PUT /tasks/{id}
-                setBody(requestBody)
-            }.body<TaskDto>().toDomain()
+        return try {
+            api.updateTask(task.toDto())
+            Result.success(task)
+        } catch (exception: Exception) {
+            Result.failure(exception)
         }
+
+//        return runCatching {
+//            val requestBody = TaskDto(
+//                id = task.id,
+//                title = task.title,
+//                description = task.description,
+//                status = task.status.name,
+//                priority = task.priority,
+//                startDate = task.startDate.toString(),
+//                endDate = task.endDate?.toString()
+//            )
+//            client.put("tasks/${task.id}") { // Assuming endpoint PUT /tasks/{id}
+//                setBody(requestBody)
+//            }.body<TaskDto>().toDomain()
+//        }
     }
 
     override suspend fun deleteTask(taskId: String): Result<Unit> {
-        return runCatching {
-            client.delete("tasks/$taskId") // Assuming endpoint DELETE /tasks/{id}
-            // We don't expect a body in the response, so we return Unit
+        return try {
+            api.deleteTask(taskId)
+            Result.success(Unit)
+        } catch(exception: Exception) {
+            Result.failure(exception)
         }
+//        return runCatching {
+//            client.delete("tasks/$taskId") // Assuming endpoint DELETE /tasks/{id}
+//            // We don't expect a body in the response, so we return Unit
+//        }
     }
 }

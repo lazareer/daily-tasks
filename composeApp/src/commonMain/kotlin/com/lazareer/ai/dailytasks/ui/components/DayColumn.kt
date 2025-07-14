@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.domain.model.Task
+import com.lazareer.ai.dailytasks.presentation.TaskAction
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -21,6 +22,7 @@ import kotlinx.datetime.LocalDate
 fun DayColumn(
     date: LocalDate,
     tasks: List<Task>,
+    onTaskAction: (Task, TaskAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -45,7 +47,10 @@ fun DayColumn(
                 }
             } else {
                 items(tasks, key = { it.id }) { task ->
-                    TaskItem(task = task, onAction = {})
+                    TaskItem(
+                        task = task,
+                        onAction = { action -> onTaskAction(task, action) }
+                    )
                 }
             }
         }
