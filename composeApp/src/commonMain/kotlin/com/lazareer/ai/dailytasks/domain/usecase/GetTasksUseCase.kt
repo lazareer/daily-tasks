@@ -24,30 +24,22 @@ class GetTasksUseCase(
 
             while (currentDate <= viewEndDate) {
                 val activeTasksForDay = allTasks.filter { task ->
-                    // Basic condition: do not show the task before its start date.
                     if (currentDate < task.startDate) {
                         false
-                    } else if (task.isCompleted) {
-                        // COMPLETED TASK: Show only within its date range.
+                    } else if (task.status.isTerminal()) { // If the task is completed or abandoned
                         currentDate <= task.endDate!!
-                    } else {
-                        // UNCOMPLETED TASK: We consider two cases.
+                    } else { // If it's IN_PROGRESS
                         val isFutureTask = task.startDate > today
-
                         if (isFutureTask) {
-                            // CASE 1: FUTURE TASK
-                            // Show it ONLY on its start date.
                             currentDate == task.startDate
                         } else {
-                            // CASE 2: "CARRIED OVER" TASK (from the past or today)
-                            // Show it up to and including today.
                             currentDate <= today
                         }
                     }
                 }
 
                 val sortedTasks = activeTasksForDay.sortedWith(
-                    compareBy<Task> { it.isCompleted }
+                    compareBy<Task> { it.status.isTerminal() }
                         .thenByDescending { it.priority }
                 )
 

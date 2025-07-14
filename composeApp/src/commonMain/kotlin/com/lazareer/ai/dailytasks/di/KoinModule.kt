@@ -4,6 +4,7 @@ import com.lazareer.ai.dailytasks.data.remote.FakeTaskApi
 import com.lazareer.ai.dailytasks.data.repository.TaskRepositoryImpl
 import com.lazareer.ai.dailytasks.domain.repository.TaskRepository
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
+import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import com.lazareer.ai.dailytasks.presentation.TaskBoardViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -23,6 +24,7 @@ val domainModule = module {
     // We define how to create each UseCase. Koin will automatically
     // provide the required dependency (TaskRepository), as it knows how to create it from dataModule.
     singleOf(::GetTasksUseCase)
+    singleOf(::UpdateTaskStatusUseCase)
     // TODO: Add definitions for AddTaskUseCase, UpdateTaskUseCase etc. here.
     // np. singleOf(::AddTaskUseCase)
 }

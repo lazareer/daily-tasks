@@ -1,6 +1,7 @@
 package com.lazareer.ai.dailytasks.data.remote
 
 import com.lazareer.ai.dailytasks.data.remote.dto.TaskDto
+import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import kotlinx.datetime.*
 
 /**
@@ -23,8 +24,8 @@ class FakeTaskApi {
                 id = "1",
                 title = "Zaprojektować bazę danych",
                 description = "Schemat tabel dla użytkowników i zadań.",
-                isCompleted = true, // To zadanie jest zakończone
-                priority = 2, // Wysoki
+                status = TaskStatus.COMPLETED.toString(),
+                priority = 2,
                 startDate = twoDaysAgo.toString(), // Zaczęło się 2 dni temu
                 endDate = yesterday.toString() // Zakończyło się wczoraj
             ),
@@ -32,7 +33,7 @@ class FakeTaskApi {
                 id = "2",
                 title = "Implementacja logowania",
                 description = "Użycie OAuth2.",
-                isCompleted = false, // Nadal aktywne
+                status = TaskStatus.IN_PROGRESS.toString(),
                 priority = 2, // Wysoki
                 startDate = yesterday.toString(), // Zaczęło się wczoraj
                 endDate = null // Nie jest zakończone
@@ -41,7 +42,7 @@ class FakeTaskApi {
                 id = "3",
                 title = "Cotygodniowe spotkanie zespołu",
                 description = null,
-                isCompleted = false, // Aktywne
+                status = TaskStatus.IN_PROGRESS.toString(),
                 priority = 1, // Średni
                 startDate = today.toString(), // Zaczyna się dzisiaj
                 endDate = null
@@ -50,7 +51,7 @@ class FakeTaskApi {
                 id = "4",
                 title = "Refaktoryzacja modułu płatności",
                 description = "Poprawa wydajności i czytelności kodu.",
-                isCompleted = false, // Aktywne
+                status = TaskStatus.IN_PROGRESS.toString(),
                 priority = 0, // Niski
                 startDate = today.toString(), // Zaczyna się dzisiaj
                 endDate = null
@@ -59,7 +60,7 @@ class FakeTaskApi {
                 id = "5",
                 title = "Przygotować wdrożenie na produkcję",
                 description = "Checklista, backupy, powiadomienia.",
-                isCompleted = false,
+                status = TaskStatus.IN_PROGRESS.toString(),
                 priority = 1,
                 startDate = tomorrow.toString(), // Zaczyna się jutro
                 endDate = null

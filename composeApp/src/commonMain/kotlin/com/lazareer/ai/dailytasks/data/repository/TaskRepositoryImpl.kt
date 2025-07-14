@@ -5,6 +5,7 @@ import com.lazareer.ai.dailytasks.data.remote.FakeTaskApi
 import com.lazareer.ai.dailytasks.data.remote.dto.TaskDto
 import com.lazareer.ai.dailytasks.data.remote.dto.toDomain
 import com.lazareer.ai.dailytasks.domain.model.Task
+import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import com.lazareer.ai.dailytasks.domain.repository.TaskRepository
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -45,7 +46,7 @@ class TaskRepositoryImpl(
                 id = "", // ID will be assigned by the server
                 title = title,
                 description = description,
-                isCompleted = false,
+                status = TaskStatus.IN_PROGRESS.name,
                 priority = 0, // Default priority,
                 startDate = startDate.toString(),
             )
@@ -62,7 +63,7 @@ class TaskRepositoryImpl(
                 id = task.id,
                 title = task.title,
                 description = task.description,
-                isCompleted = task.isCompleted,
+                status = task.status.name,
                 priority = task.priority,
                 startDate = task.startDate.toString(),
                 endDate = task.endDate?.toString()

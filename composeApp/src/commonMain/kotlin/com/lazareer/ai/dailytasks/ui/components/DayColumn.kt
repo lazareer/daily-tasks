@@ -45,7 +45,7 @@ fun DayColumn(
                 }
             } else {
                 items(tasks, key = { it.id }) { task ->
-                    TaskItem(task = task)
+                    TaskItem(task = task, onAction = {})
                 }
             }
         }

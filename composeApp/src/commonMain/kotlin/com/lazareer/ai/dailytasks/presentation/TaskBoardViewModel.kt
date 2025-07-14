@@ -1,6 +1,9 @@
 package com.lazareer.ai.dailytasks.presentation
 
+import com.lazareer.ai.dailytasks.domain.model.Task
+import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
+import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import dev.icerock.moko.mvvm.viewmodel.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,7 +12,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 
 class TaskBoardViewModel(
-    private val getTasksUseCase: GetTasksUseCase
+    private val getTasksUseCase: GetTasksUseCase,
+    private val updateTaskStatusUseCase: UpdateTaskStatusUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TaskBoardState())
@@ -60,5 +64,23 @@ class TaskBoardViewModel(
         currentViewStartDate = currentViewStartDate.minus(1, DateTimeUnit.WEEK)
         currentViewEndDate = currentViewEndDate.minus(1, DateTimeUnit.WEEK)
         loadTasksForCurrentRange()
+    }
+
+    fun onTaskAction(task: Task, action: TaskAction) {
+        when (action) {
+            TaskAction.MARK_COMPLETED -> updateStatus(task, TaskStatus.COMPLETED)
+            TaskAction.MARK_ABANDONED -> updateStatus(task, TaskStatus.ABANDONED)
+            TaskAction.RESTORE -> updateStatus(task, TaskStatus.IN_PROGRESS)
+            TaskAction.EDIT -> { /* TODO */ }
+            TaskAction.DELETE -> { /* TODO */ }
+        }
+    }
+
+    private fun updateStatus(task: Task, newStatus: TaskStatus) {
+        viewModelScope.launch {
+            updateTaskStatusUseCase(task, newStatus)
+                .onSuccess { loadTasksForCurrentRange() }
+                .onFailure { /* error handling */ }
+        }
     }
 }
