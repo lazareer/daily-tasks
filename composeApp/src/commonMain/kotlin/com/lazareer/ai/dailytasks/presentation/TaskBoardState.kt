@@ -7,6 +7,7 @@ data class TaskBoardState(
     // The data is now a map of Date -> List of Tasks
     val groupedTasks: Map<LocalDate, List<Task>> = emptyMap(),
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val isAddTaskDialogVisible: Boolean = false,
     // We can add more state info later, e.g., selectedDate
 )

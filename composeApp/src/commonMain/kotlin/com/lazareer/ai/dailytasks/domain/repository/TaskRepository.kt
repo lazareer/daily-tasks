@@ -23,7 +23,7 @@ interface TaskRepository {
      * @param startDate The start date of the new task.
      * @return Result with the newly created task or an error.
      */
-    suspend fun addTask(title: String, description: String?, startDate: LocalDate): Result<Task>
+    suspend fun addTask(title: String, description: String?, priority: Int, startDate: LocalDate): Result<Task>
 
     /**
      * Updates an existing task.

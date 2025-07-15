@@ -1,6 +1,7 @@
 package com.lazareer.ai.dailytasks.data.remote
 
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.ContentType
@@ -8,11 +9,11 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-object ApiClient {
+class ApiClient(engine: HttpClientEngine) {
 
-    private const val BASE_URL = "https://your.api.backend.com/v1/" // TODO: Change to the real URL of your backend
+    private val BASE_URL = "https://your.api.backend.com/v1/" // TODO: Change to the real URL of your backend
 
-    val client: HttpClient = HttpClient(httpClientEngine()) {
+    val client: HttpClient = HttpClient(engine) {
         // Plugin configuration for automatic JSON serialization/deserialization
         install(ContentNegotiation) {
             json(Json {

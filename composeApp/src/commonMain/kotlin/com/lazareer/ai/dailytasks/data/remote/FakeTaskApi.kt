@@ -87,4 +87,9 @@ class FakeTaskApi {
             println("Error: Task with id $taskId not found for deletion.")
         }
     }
+
+    suspend fun addTask(taskDto: TaskDto) {
+        kotlinx.coroutines.delay(200)
+        tasks.add(taskDto)
+    }
 }

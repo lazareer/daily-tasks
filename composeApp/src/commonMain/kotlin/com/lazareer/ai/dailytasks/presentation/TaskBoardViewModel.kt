@@ -2,6 +2,7 @@ package com.lazareer.ai.dailytasks.presentation
 
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
+import com.lazareer.ai.dailytasks.domain.usecase.AddTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.DeleteTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 
 class TaskBoardViewModel(
+    private val addTaskUseCase: AddTaskUseCase,
     private val getTasksUseCase: GetTasksUseCase,
     private val updateTaskStatusUseCase: UpdateTaskStatusUseCase,
     private val deleteTaskUseCase: DeleteTaskUseCase,
@@ -95,6 +97,23 @@ class TaskBoardViewModel(
                 }
                 .onFailure { error ->
                     _state.update { it.copy(error = error.message ?: "Failed to delete task") }
+                }
+        }
+    }
+
+    fun onConfirmAddTask(title: String, description: String?, priority: Int, startDate: LocalDate) {
+        viewModelScope.launch {
+            addTaskUseCase(title, description, priority, startDate)
+                .onSuccess { newlyCreatedTask ->
+                    // We got the new task back, so we can just hide the dialog
+                    // and then trigger a refresh to get the most up-to-date state.
+                    // A more advanced implementation could try to insert the task
+                    // directly into the state, but a refresh is simpler and safer.
+                    _state.update { it.copy(isAddTaskDialogVisible = false) }
+                    loadTasksForCurrentRange()
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(isAddTaskDialogVisible = false, error = error.message ?: "Failed to add task") }
                 }
         }
     }

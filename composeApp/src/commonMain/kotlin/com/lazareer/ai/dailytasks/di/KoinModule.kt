@@ -1,12 +1,17 @@
 package com.lazareer.ai.dailytasks.di
 
+import com.lazareer.ai.dailytasks.data.remote.ApiClient
 import com.lazareer.ai.dailytasks.data.remote.FakeTaskApi
+import com.lazareer.ai.dailytasks.data.remote.createMockEngine
 import com.lazareer.ai.dailytasks.data.repository.TaskRepositoryImpl
 import com.lazareer.ai.dailytasks.domain.repository.TaskRepository
+import com.lazareer.ai.dailytasks.domain.usecase.AddTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.DeleteTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import com.lazareer.ai.dailytasks.presentation.TaskBoardViewModel
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -18,12 +23,16 @@ val dataModule = module {
     // and provide a single instance (singleton) of TaskRepositoryImpl.
     singleOf(::TaskRepositoryImpl) bind TaskRepository::class
     singleOf(::FakeTaskApi)
+    single<HttpClientEngine> { createMockEngine() }
+    singleOf(::ApiClient)
+    single<HttpClient> { get<ApiClient>().client }
 }
 
 // Module defining dependencies for the domain layer (use cases)
 val domainModule = module {
     // We define how to create each UseCase. Koin will automatically
     // provide the required dependency (TaskRepository), as it knows how to create it from dataModule.
+    singleOf(::AddTaskUseCase)
     singleOf(::GetTasksUseCase)
     singleOf(::DeleteTaskUseCase)
     singleOf(::UpdateTaskStatusUseCase)
