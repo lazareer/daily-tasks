@@ -3,8 +3,12 @@ package com.lazareer.ai.dailytasks.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,6 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.presentation.TaskBoardViewModel
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
@@ -35,6 +43,11 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                 Button(onClick = { viewModel.loadNextWeek() }) {
                     Text("Następny")
                 }
+            }
+        },
+        floatingActionButton = { // Add FloatingActionButton
+            FloatingActionButton(onClick = { viewModel.onAddTaskRequested() }) {
+                Icon(Icons.Filled.Add, contentDescription = "Add new task")
             }
         }
     ) { paddingValues ->
@@ -72,6 +85,31 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                     }
                 }
             }
+        }
+        if (state.isAddTaskDialogVisible) {
+            AddTaskDialog(
+                onDismiss = { viewModel.onDialogDismiss() },
+                onConfirm = { title, description, priority, startDate ->
+                    viewModel.createNewTask(
+                        title = title,
+                        description = description,
+                        priority = priority,
+                        startDate = startDate,
+                    )
+                    viewModel.onDialogDismiss()
+                }
+            )
+//            CreateTaskDialog(
+//                onDismissRequest = { viewModel.onDialogDismiss() },
+//                onConfirm = { title, description, priority, startDate ->
+//                    viewModel.createNewTask(
+//                        title = title,
+//                        description = description,
+//                        priority = priority,
+//                        startDate = startDate,
+//                    )
+//                }
+//            )
         }
     }
 }

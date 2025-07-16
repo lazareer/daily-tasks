@@ -22,7 +22,7 @@ import kotlinx.datetime.LocalDate
 fun DayColumn(
     date: LocalDate,
     tasks: List<Task>,
-    onTaskAction: (Task, TaskAction) -> Unit,
+    onTaskAction: (Task, TaskAction, contextDate: LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -49,7 +49,7 @@ fun DayColumn(
                 items(tasks, key = { it.id }) { task ->
                     TaskItem(
                         task = task,
-                        onAction = { action -> onTaskAction(task, action) }
+                        onAction = { action -> onTaskAction(task, action, date) }
                     )
                 }
             }

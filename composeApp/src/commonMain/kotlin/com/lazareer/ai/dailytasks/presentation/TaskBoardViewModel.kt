@@ -70,19 +70,19 @@ class TaskBoardViewModel(
         loadTasksForCurrentRange()
     }
 
-    fun onTaskAction(task: Task, action: TaskAction) {
+    fun onTaskAction(task: Task, action: TaskAction, contextDate: LocalDate) {
         when (action) {
-            TaskAction.MARK_COMPLETED -> updateStatus(task, TaskStatus.COMPLETED)
-            TaskAction.MARK_ABANDONED -> updateStatus(task, TaskStatus.ABANDONED)
-            TaskAction.RESTORE -> updateStatus(task, TaskStatus.IN_PROGRESS)
+            TaskAction.MARK_COMPLETED -> updateStatus(task, TaskStatus.COMPLETED, contextDate)
+            TaskAction.MARK_ABANDONED -> updateStatus(task, TaskStatus.ABANDONED, contextDate)
+            TaskAction.RESTORE -> updateStatus(task, TaskStatus.IN_PROGRESS, contextDate)
             TaskAction.EDIT -> { /* TODO */ }
             TaskAction.DELETE -> deleteTask(task.id)
         }
     }
 
-    private fun updateStatus(task: Task, newStatus: TaskStatus) {
+    private fun updateStatus(task: Task, newStatus: TaskStatus, contextDate: LocalDate) {
         viewModelScope.launch {
-            updateTaskStatusUseCase(task, newStatus)
+            updateTaskStatusUseCase(task, newStatus, contextDate)
                 .onSuccess { loadTasksForCurrentRange() }
                 .onFailure { /* error handling */ }
         }
@@ -101,7 +101,7 @@ class TaskBoardViewModel(
         }
     }
 
-    fun onConfirmAddTask(title: String, description: String?, priority: Int, startDate: LocalDate) {
+    fun createNewTask(title: String, description: String?, priority: Int, startDate: LocalDate) {
         viewModelScope.launch {
             addTaskUseCase(title, description, priority, startDate)
                 .onSuccess { newlyCreatedTask ->
@@ -116,5 +116,13 @@ class TaskBoardViewModel(
                     _state.update { it.copy(isAddTaskDialogVisible = false, error = error.message ?: "Failed to add task") }
                 }
         }
+    }
+
+    fun onAddTaskRequested() {
+        _state.update { it.copy(isAddTaskDialogVisible = true) }
+    }
+
+    fun onDialogDismiss() {
+        _state.update { it.copy(isAddTaskDialogVisible = false) }
     }
 }
