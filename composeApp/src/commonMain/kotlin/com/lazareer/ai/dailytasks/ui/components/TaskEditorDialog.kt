@@ -6,9 +6,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.lazareer.ai.dailytasks.domain.model.Task
+import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -16,9 +17,10 @@ import kotlinx.datetime.todayIn
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTaskDialog(
+fun TaskEditorDialog(
+    taskToEdit: Task? = null,
     onDismiss: () -> Unit,
-    onConfirm: (title: String, description: String?, priority: Int, startDate: LocalDate) -> Unit
+    onConfirm: (Task) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -26,6 +28,20 @@ fun AddTaskDialog(
     // For simplicity, we'll default the start date to today. A date picker is a future improvement.
     var startDate by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault())) }
     var showDatePicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(taskToEdit) {
+        if (taskToEdit != null) {
+            title = taskToEdit.title
+            description = taskToEdit.description ?: ""
+            priority = taskToEdit.priority
+            startDate = taskToEdit.startDate
+        } else {
+            title = ""
+            description = ""
+            priority = 1
+            startDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        }
+    }
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
@@ -38,7 +54,8 @@ fun AddTaskDialog(
                 Button(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            startDate = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
+                            startDate = Instant.fromEpochMilliseconds(millis)
+                                .toLocalDateTime(TimeZone.UTC).date
                         }
                         showDatePicker = false
                     }
@@ -59,7 +76,7 @@ fun AddTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add New Task") },
+        title = { Text(if (taskToEdit == null) "Add New Task" else "Edit Task") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -85,7 +102,13 @@ fun AddTaskDialog(
                                 selected = priority == prio,
                                 onClick = { priority = prio }
                             )
-                            Text(text = when(prio) { 0 -> "Low" 1 -> "Med" else -> "High" })
+                            Text(
+                                text = when (prio) {
+                                    0 -> "Low"
+                                    1 -> "Med"
+                                    else -> "High"
+                                }
+                            )
                         }
                     }
                 }
@@ -100,13 +123,26 @@ fun AddTaskDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (title.isNotBlank()) {
-                        onConfirm(title, description.ifBlank { null }, priority, startDate)
-                    }
+                    val confirmedTask = taskToEdit?.copy( // If editing, create a copy
+                        title = title,
+                        description = description.ifBlank { null },
+                        priority = priority,
+                        startDate = startDate
+                    )
+                        ?: Task( // If adding, create a new object (ID and status will be set by backend)
+                            id = "new", // Placeholder ID
+                            title = title,
+                            description = description.ifBlank { null },
+                            priority = priority,
+                            startDate = startDate,
+                            status = TaskStatus.IN_PROGRESS,
+                            endDate = null
+                        )
+                    onConfirm(confirmedTask)
                 },
                 enabled = title.isNotBlank()
             ) {
-                Text("Add")
+                Text(if (taskToEdit == null) "Add" else "Safe Changes")
             }
         },
         dismissButton = {

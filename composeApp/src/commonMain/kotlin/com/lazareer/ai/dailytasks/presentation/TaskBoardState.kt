@@ -8,6 +8,8 @@ data class TaskBoardState(
     val groupedTasks: Map<LocalDate, List<Task>> = emptyMap(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isAddTaskDialogVisible: Boolean = false,
+
+    val taskInEditor: Task? = null,
+    val isEditorDialogVisible: Boolean = false,
     // We can add more state info later, e.g., selectedDate
 )

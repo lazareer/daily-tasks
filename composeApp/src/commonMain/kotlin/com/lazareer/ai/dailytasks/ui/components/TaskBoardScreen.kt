@@ -19,10 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.presentation.TaskBoardViewModel
-import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
@@ -46,7 +42,7 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
             }
         },
         floatingActionButton = { // Add FloatingActionButton
-            FloatingActionButton(onClick = { viewModel.onAddTaskRequested() }) {
+            FloatingActionButton(onClick = { viewModel.requestTaskCreation() }) {
                 Icon(Icons.Filled.Add, contentDescription = "Add new task")
             }
         }
@@ -86,30 +82,14 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                 }
             }
         }
-        if (state.isAddTaskDialogVisible) {
-            AddTaskDialog(
-                onDismiss = { viewModel.onDialogDismiss() },
-                onConfirm = { title, description, priority, startDate ->
-                    viewModel.createNewTask(
-                        title = title,
-                        description = description,
-                        priority = priority,
-                        startDate = startDate,
-                    )
-                    viewModel.onDialogDismiss()
+        if (state.isEditorDialogVisible) {
+            TaskEditorDialog(
+                taskToEdit = state.taskInEditor,
+                onDismiss = { viewModel.cancelEditing() },
+                onConfirm = { task->
+                    viewModel.confirmSaveTask(task)
                 }
             )
-//            CreateTaskDialog(
-//                onDismissRequest = { viewModel.onDialogDismiss() },
-//                onConfirm = { title, description, priority, startDate ->
-//                    viewModel.createNewTask(
-//                        title = title,
-//                        description = description,
-//                        priority = priority,
-//                        startDate = startDate,
-//                    )
-//                }
-//            )
         }
     }
 }

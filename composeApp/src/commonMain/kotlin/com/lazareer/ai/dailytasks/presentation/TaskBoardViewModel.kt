@@ -4,6 +4,7 @@ import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import com.lazareer.ai.dailytasks.domain.usecase.AddTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.DeleteTaskUseCase
+import com.lazareer.ai.dailytasks.domain.usecase.EditTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import dev.icerock.moko.mvvm.viewmodel.ViewModel
@@ -15,11 +16,11 @@ import kotlinx.datetime.*
 
 class TaskBoardViewModel(
     private val addTaskUseCase: AddTaskUseCase,
+    private val deleteTaskUseCase: DeleteTaskUseCase,
+    private val editTaskUseCase: EditTaskUseCase,
     private val getTasksUseCase: GetTasksUseCase,
     private val updateTaskStatusUseCase: UpdateTaskStatusUseCase,
-    private val deleteTaskUseCase: DeleteTaskUseCase,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(TaskBoardState())
     val state = _state.asStateFlow()
 
@@ -75,7 +76,7 @@ class TaskBoardViewModel(
             TaskAction.MARK_COMPLETED -> updateStatus(task, TaskStatus.COMPLETED, contextDate)
             TaskAction.MARK_ABANDONED -> updateStatus(task, TaskStatus.ABANDONED, contextDate)
             TaskAction.RESTORE -> updateStatus(task, TaskStatus.IN_PROGRESS, contextDate)
-            TaskAction.EDIT -> { /* TODO */ }
+            TaskAction.EDIT -> { requestTaskEdit(task) }
             TaskAction.DELETE -> deleteTask(task.id)
         }
     }
@@ -101,28 +102,34 @@ class TaskBoardViewModel(
         }
     }
 
-    fun createNewTask(title: String, description: String?, priority: Int, startDate: LocalDate) {
+    fun requestTaskCreation() {
+        _state.update { it.copy(isEditorDialogVisible = true, taskInEditor = null) }
+    }
+
+    fun requestTaskEdit(task: Task) {
+        _state.update { it.copy(isEditorDialogVisible = true, taskInEditor = task) }
+    }
+
+    fun cancelEditing() {
+        _state.update { it.copy(isEditorDialogVisible = false) }
+    }
+
+    fun confirmSaveTask(task: Task) {
         viewModelScope.launch {
-            addTaskUseCase(title, description, priority, startDate)
-                .onSuccess { newlyCreatedTask ->
-                    // We got the new task back, so we can just hide the dialog
-                    // and then trigger a refresh to get the most up-to-date state.
-                    // A more advanced implementation could try to insert the task
-                    // directly into the state, but a refresh is simpler and safer.
-                    _state.update { it.copy(isAddTaskDialogVisible = false) }
-                    loadTasksForCurrentRange()
-                }
-                .onFailure { error ->
-                    _state.update { it.copy(isAddTaskDialogVisible = false, error = error.message ?: "Failed to add task") }
-                }
+            val result = if (_state.value.taskInEditor == null) {
+                // ADD MODE
+                addTaskUseCase(task.title, task.description, task.priority, task.startDate)
+            } else {
+                // EDIT MODE
+                editTaskUseCase(task)
+            }
+
+            result.onSuccess {
+                _state.update { it.copy(isEditorDialogVisible = false) }
+                loadTasksForCurrentRange()
+            }.onFailure { error ->
+                _state.update { it.copy(isEditorDialogVisible = false, error = error.message ?: "Save failed") }
+            }
         }
-    }
-
-    fun onAddTaskRequested() {
-        _state.update { it.copy(isAddTaskDialogVisible = true) }
-    }
-
-    fun onDialogDismiss() {
-        _state.update { it.copy(isAddTaskDialogVisible = false) }
     }
 }
