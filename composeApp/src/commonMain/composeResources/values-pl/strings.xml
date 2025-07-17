@@ -1,0 +1,33 @@
+<resources>
+    <string name="label_error">Wystąpił błąd: %1$s</string>
+    <string name="label_task_board">Lista zadań</string>
+    <string name="label_add_new_task">Dodaj nowe zadanie</string>
+    <string name="label_edit_task">Edytuj zadanie</string>
+    <string name="button_next">Następny</string>
+    <string name="button_previous">Poprzedni</string>
+    <string name="button_ok">OK</string>
+    <string name="button_delete">Usuń</string>
+    <string name="button_edit">Edytuj</string>
+    <string name="button_add">Dodaj</string>
+    <string name="button_save_changes">Zapisz zmiany</string>
+    <string name="button_cancel">Anuluj</string>
+    <string name="button_mark_completed">Oznacz jako zakończone</string>
+    <string name="button_mark_abandoned">Oznacz jako porzucone</string>
+    <string name="restore_task">Przywróć zadanie</string>
+    <string name="label_no_tasks">Brak zadań</string>
+    <string name="task_options_menu">Opcje</string>
+    <string name="label_title">Nazwa</string>
+    <string name="label_description">Opis (opcjonalnie)</string>
+    <string name="label_priority">Priorytet</string>
+    <string name="label_priority_low">Niski</string>
+    <string name="label_priority_medium">Średni</string>
+    <string name="label_priority_high">Wysoki</string>
+    <string name="label_start_date">Data startu</string>
+    <string name="label_monday">Pon</string>
+    <string name="label_tuesday">Wto</string>
+    <string name="label_wednesday">Śro</string>
+    <string name="label_thursday">Czw</string>
+    <string name="label_friday">Pią</string>
+    <string name="label_saturday">Sob</string>
+    <string name="label_sunday">Nie</string>
+</resources>

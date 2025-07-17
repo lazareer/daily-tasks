@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -36,7 +35,14 @@ import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
 import com.lazareer.ai.dailytasks.presentation.TaskAction
+import daily_tasks_ai.composeapp.generated.resources.Res
+import daily_tasks_ai.composeapp.generated.resources.button_mark_completed
+import daily_tasks_ai.composeapp.generated.resources.button_mark_abandoned
+import daily_tasks_ai.composeapp.generated.resources.button_edit
+import daily_tasks_ai.composeapp.generated.resources.button_delete
+import daily_tasks_ai.composeapp.generated.resources.restore_task
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -94,14 +100,14 @@ fun TaskItem(
                     when (task.status) {
                         TaskStatus.IN_PROGRESS -> {
                             DropdownMenuItem(
-                                text = { Text("Mark as Completed") },
+                                text = { Text(stringResource(Res.string.button_mark_completed)) },
                                 onClick = {
                                     onAction(TaskAction.MARK_COMPLETED)
                                     isMenuExpanded = false
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Mark as Abandoned") },
+                                text = { Text(stringResource(Res.string.button_mark_abandoned)) },
                                 onClick = {
                                     onAction(TaskAction.MARK_ABANDONED)
                                     isMenuExpanded = false
@@ -110,7 +116,7 @@ fun TaskItem(
                         }
                         TaskStatus.COMPLETED, TaskStatus.ABANDONED -> {
                             DropdownMenuItem(
-                                text = { Text("Restore Task") },
+                                text = { Text(stringResource(Res.string.restore_task)) },
                                 onClick = {
                                     onAction(TaskAction.RESTORE)
                                     isMenuExpanded = false
@@ -120,14 +126,14 @@ fun TaskItem(
                     }
                     HorizontalDivider()
                     DropdownMenuItem(
-                        text = { Text("Edit") },
+                        text = { Text(stringResource(Res.string.button_edit)) },
                         onClick = {
                             onAction(TaskAction.EDIT)
                             isMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(Res.string.button_delete), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             onAction(TaskAction.DELETE)
                             isMenuExpanded = false

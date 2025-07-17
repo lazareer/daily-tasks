@@ -19,6 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.presentation.TaskBoardViewModel
+import daily_tasks_ai.composeapp.generated.resources.Res
+import daily_tasks_ai.composeapp.generated.resources.button_next
+import daily_tasks_ai.composeapp.generated.resources.button_previous
+import daily_tasks_ai.composeapp.generated.resources.label_error
+import daily_tasks_ai.composeapp.generated.resources.label_task_board
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
@@ -32,12 +38,12 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(onClick = { viewModel.loadPreviousWeek() }) {
-                    Text("Poprzedni")
+                    Text(stringResource(Res.string.button_previous))
                 }
                 // We can add a title here, e.g., current month and year
-                Text("Task Board", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(Res.string.label_task_board), style = MaterialTheme.typography.headlineSmall)
                 Button(onClick = { viewModel.loadNextWeek() }) {
-                    Text("Następny")
+                    Text(stringResource(Res.string.button_next))
                 }
             }
         },
@@ -57,7 +63,7 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                 }
                 state.error != null -> {
                     Text(
-                        text = "Wystąpił błąd: ${state.error}",
+                        text = stringResource(Res.string.label_error, state.error!!),
                         color = MaterialTheme.colorScheme.error
                     )
                 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <string name="empty"></string>
+    <string name="label_error">Error occurred: %1$s</string>
+    <string name="label_task_board">Task Board</string>
+    <string name="label_add_new_task">Add New Task</string>
+    <string name="label_edit_task">Edit Task</string>
+    <string name="button_next">Next</string>
+    <string name="button_previous">Previous</string>
+    <string name="button_ok">OK</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_edit">Edit</string>
+    <string name="button_add">Add</string>
+    <string name="button_save_changes">Save Changes</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_mark_completed">Mark as Completed</string>
+    <string name="button_mark_abandoned">Mark as Abandoned</string>
+    <string name="restore_task">Restore Task</string>
+    <string name="label_no_tasks">No tasks for this day</string>
+    <string name="task_options_menu">Task options</string>
+    <string name="label_title">Title</string>
+    <string name="label_description">Description (Optional)</string>
+    <string name="label_priority">Priority</string>
+    <string name="label_priority_low">Low</string>
+    <string name="label_priority_medium">Med</string>
+    <string name="label_priority_high">High</string>
+    <string name="label_start_date">Start Date</string>
+    <string name="label_monday">Mon</string>
+    <string name="label_tuesday">Tue</string>
+    <string name="label_wednesday">Wed</string>
+    <string name="label_thursday">Thu</string>
+    <string name="label_friday">Fri</string>
+    <string name="label_saturday">Sat</string>
+    <string name="label_sunday">Sun</string>
+</resources>

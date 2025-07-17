@@ -8,19 +8,11 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeHotReload)
-//    kotlin("jvm")
-    kotlin("plugin.serialization") version "1.9.22"
-//    alias(libs.plugins.kotlinxSerialization)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
     androidTarget()
-//    {
-//        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-//        compilerOptions {
-//            jvmTarget.set(JvmTarget.JVM_11)
-//        }
-//    }
 
     listOf(
         iosX64(),

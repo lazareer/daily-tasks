@@ -15,8 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.presentation.TaskAction
+import daily_tasks_ai.composeapp.generated.resources.Res
+import daily_tasks_ai.composeapp.generated.resources.empty
+import daily_tasks_ai.composeapp.generated.resources.label_friday
+import daily_tasks_ai.composeapp.generated.resources.label_monday
+import daily_tasks_ai.composeapp.generated.resources.label_no_tasks
+import daily_tasks_ai.composeapp.generated.resources.label_saturday
+import daily_tasks_ai.composeapp.generated.resources.label_sunday
+import daily_tasks_ai.composeapp.generated.resources.label_thursday
+import daily_tasks_ai.composeapp.generated.resources.label_tuesday
+import daily_tasks_ai.composeapp.generated.resources.label_wednesday
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DayColumn(
@@ -43,7 +54,7 @@ fun DayColumn(
         ) {
             if (tasks.isEmpty()) {
                 item {
-                    Text("Brak zadań", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(Res.string.label_no_tasks), style = MaterialTheme.typography.bodySmall)
                 }
             } else {
                 items(tasks, key = { it.id }) { task ->
@@ -57,15 +68,16 @@ fun DayColumn(
     }
 }
 
+@Composable
 private fun DayOfWeek.shortName(): String {
-    return when (this) {
-        DayOfWeek.MONDAY -> "Mon"
-        DayOfWeek.TUESDAY -> "Tue"
-        DayOfWeek.WEDNESDAY -> "Wed"
-        DayOfWeek.THURSDAY -> "Thu"
-        DayOfWeek.FRIDAY -> "Fri"
-        DayOfWeek.SATURDAY -> "Sat"
-        DayOfWeek.SUNDAY -> "Sun"
-        else -> "" // Should not happen with standard DayOfWeek
-    }
+    return stringResource(when (this) {
+        DayOfWeek.MONDAY -> Res.string.label_monday
+        DayOfWeek.TUESDAY -> Res.string.label_tuesday
+        DayOfWeek.WEDNESDAY -> Res.string.label_wednesday
+        DayOfWeek.THURSDAY -> Res.string.label_thursday
+        DayOfWeek.FRIDAY -> Res.string.label_friday
+        DayOfWeek.SATURDAY -> Res.string.label_saturday
+        DayOfWeek.SUNDAY -> Res.string.label_sunday
+        else -> Res.string.empty // Should not happen with standard DayOfWeek
+    })
 }

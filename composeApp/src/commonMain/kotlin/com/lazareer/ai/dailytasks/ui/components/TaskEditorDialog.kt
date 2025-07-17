@@ -8,12 +8,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lazareer.ai.dailytasks.domain.model.Task
 import com.lazareer.ai.dailytasks.domain.model.TaskStatus
+import daily_tasks_ai.composeapp.generated.resources.Res
+import daily_tasks_ai.composeapp.generated.resources.button_add
+import daily_tasks_ai.composeapp.generated.resources.label_add_new_task
+import daily_tasks_ai.composeapp.generated.resources.button_cancel
+import daily_tasks_ai.composeapp.generated.resources.label_description
+import daily_tasks_ai.composeapp.generated.resources.label_edit_task
+import daily_tasks_ai.composeapp.generated.resources.button_ok
+import daily_tasks_ai.composeapp.generated.resources.label_priority_high
+import daily_tasks_ai.composeapp.generated.resources.label_priority_low
+import daily_tasks_ai.composeapp.generated.resources.label_priority_medium
+import daily_tasks_ai.composeapp.generated.resources.button_save_changes
+import daily_tasks_ai.composeapp.generated.resources.label_start_date
+import daily_tasks_ai.composeapp.generated.resources.label_title
+import daily_tasks_ai.composeapp.generated.resources.label_priority
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,12 +75,12 @@ fun TaskEditorDialog(
                         showDatePicker = false
                     }
                 ) {
-                    Text("OK")
+                    Text(stringResource(Res.string.button_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.button_cancel))
                 }
             }
         ) {
@@ -76,22 +91,22 @@ fun TaskEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (taskToEdit == null) "Add New Task" else "Edit Task") },
+        title = { Text(stringResource(if (taskToEdit == null) Res.string.label_add_new_task else Res.string.label_edit_task)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title") },
+                    label = { Text(stringResource(Res.string.label_title)) },
                     isError = title.isBlank(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description (Optional)") }
+                    label = { Text(stringResource(Res.string.label_description)) }
                 )
-                Text("Priority", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Res.string.label_priority), style = MaterialTheme.typography.labelMedium)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -103,18 +118,20 @@ fun TaskEditorDialog(
                                 onClick = { priority = prio }
                             )
                             Text(
-                                text = when (prio) {
-                                    0 -> "Low"
-                                    1 -> "Med"
-                                    else -> "High"
-                                }
+                                text = stringResource(
+                                    when (prio) {
+                                        0 -> Res.string.label_priority_low
+                                        1 -> Res.string.label_priority_medium
+                                        else -> Res.string.label_priority_high
+                                    }
+                                )
                             )
                         }
                     }
                 }
                 // Button to show the date picker
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Start Date", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Res.string.label_start_date), style = MaterialTheme.typography.labelMedium)
                 Button(onClick = { showDatePicker = true }) {
                     Text(startDate.toString())
                 }
@@ -142,12 +159,12 @@ fun TaskEditorDialog(
                 },
                 enabled = title.isNotBlank()
             ) {
-                Text(if (taskToEdit == null) "Add" else "Safe Changes")
+                Text(stringResource(if (taskToEdit == null) Res.string.button_add else Res.string.button_save_changes))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.button_cancel))
             }
         }
     )
