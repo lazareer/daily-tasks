@@ -7,7 +7,7 @@ data class TaskBoardState(
     // The data is now a map of Date -> List of Tasks
     val groupedTasks: Map<LocalDate, List<Task>> = emptyMap(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val userMessages: List<UserMessage> = emptyList(),
 
     val taskInEditor: Task? = null,
     val isEditorDialogVisible: Boolean = false,

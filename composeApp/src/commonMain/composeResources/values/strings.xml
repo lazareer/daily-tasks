@@ -32,4 +32,17 @@
     <string name="label_friday">Fri</string>
     <string name="label_saturday">Sat</string>
     <string name="label_sunday">Sun</string>
+
+    <string name="task_add_success">Task added successfully</string>
+    <string name="task_update_success">Task updated successfully</string>
+    <string name="task_delete_success">Task deleted successfully</string>
+    <string name="error_task_add">Failed to add task</string>
+    <string name="error_task_update">Failed to update task</string>
+    <string name="error_task_delete">Failed to delete task</string>
+    <string name="error_tasks_load">Failed to load tasks</string>
+    <string name="error_unknown">An unknown error occurred</string>
+
+    <string name="error_network">A network error occurred. Please check your connection.</string>
+    <string name="error_task_not_found">The specified task could not be found.</string>
+    <string name="error_validation">Invalid data provided.</string>
 </resources>

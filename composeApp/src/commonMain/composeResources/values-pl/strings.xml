@@ -30,4 +30,17 @@
     <string name="label_friday">Pią</string>
     <string name="label_saturday">Sob</string>
     <string name="label_sunday">Nie</string>
+
+    <string name="task_add_success">Zadanie dodane pomyślnie</string>
+    <string name="task_update_success">Zadanie zaktualizowane pomyślnie</string>
+    <string name="task_delete_success">Zadanie usunięte pomyślnie</string>
+    <string name="error_task_add">Błąd podczas dodawania zadania</string>
+    <string name="error_task_update">Błąd podczas aktualizacji zadania</string>
+    <string name="error_task_delete">Błąd podczas usuwania zadania</string>
+    <string name="error_tasks_load">Błąd podczas ładowania zadań</string>
+    <string name="error_unknown">Wystąpił nieznany błąd</string>
+
+    <string name="error_network">Wystąpił błąd sieci. Sprawdź połączenie.</string>
+    <string name="error_task_not_found">Nie znaleziono podanego zadania.</string>
+    <string name="error_validation">Wprowadzono nieprawidłowe dane.</string>
 </resources>

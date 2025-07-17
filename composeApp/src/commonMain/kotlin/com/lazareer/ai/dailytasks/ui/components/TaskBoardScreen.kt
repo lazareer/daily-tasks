@@ -11,10 +11,14 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,8 +33,22 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    state.userMessages.firstOrNull()?.let { userMessage ->
+        // We are in a @Composable context here, so we CAN call stringResource
+        val messageText = stringResource(userMessage.message)
+
+        // We launch an effect that is keyed to the message's unique ID.
+        // This ensures the effect runs exactly once for each new message.
+        LaunchedEffect(userMessage.id) {
+            snackbarHostState.showSnackbar(message = messageText)
+            viewModel.onMessageShown(userMessage.id)
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -61,12 +79,12 @@ fun TaskBoardScreen(viewModel: TaskBoardViewModel) {
                 state.isLoading -> {
                     CircularProgressIndicator()
                 }
-                state.error != null -> {
-                    Text(
-                        text = stringResource(Res.string.label_error, state.error!!),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+//                state.error != null -> {
+//                    Text(
+//                        text = stringResource(Res.string.label_error, state.error!!),
+//                        color = MaterialTheme.colorScheme.error
+//                    )
+//                }
                 else -> {
                     // This is our main week view for desktop/tablet
                     val sortedDates = state.groupedTasks.keys.sorted()
