@@ -29,8 +29,9 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
 fun TaskEditorDialog(
     taskToEdit: Task? = null,
@@ -153,7 +154,8 @@ fun TaskEditorDialog(
                             priority = priority,
                             startDate = startDate,
                             status = TaskStatus.IN_PROGRESS,
-                            endDate = null
+                            endDate = null,
+                            lastModified = Clock.System.now().toString()
                         )
                     onConfirm(confirmedTask)
                 },

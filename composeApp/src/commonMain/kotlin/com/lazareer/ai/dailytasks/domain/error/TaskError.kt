@@ -9,5 +9,6 @@ sealed class TaskError() : Throwable() {
     data object NetworkError : TaskError()
     data object TaskNotFound : TaskError()
     data class ValidationError(override val message: String) : TaskError()
+    data class DatabaseError(override val message: String?) : TaskError()
     data class UnknownError(override val message: String?) : TaskError()
 }

@@ -1,6 +1,7 @@
 package com.lazareer.ai.dailytasks.domain.repository
 
 import com.lazareer.ai.dailytasks.domain.model.Task
+import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 /**
@@ -11,10 +12,12 @@ import kotlinx.datetime.LocalDate
 interface TaskRepository {
 
     /**
-     * Retrieves all tasks for the logged-in user.
-     * @return Result with a list of tasks or an error.
+     * Provides a flow of all tasks.
+     * @return Flow emitting a list of tasks.
      */
-    suspend fun getAllTasks(): Result<List<Task>>
+    fun getTasksFlow(): Flow<List<Task>>
+
+    suspend fun syncTasks(): Result<Unit>
 
     /**
      * Adds a new task.

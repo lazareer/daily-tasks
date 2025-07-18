@@ -13,8 +13,30 @@ import com.benasher44.uuid.uuid4 // We need this for mocking
 private val mockTasks = mutableListOf<TaskDto>().apply {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     // ... add your initial data here ...
-    add(TaskDto("1", "Design database schema", null, "COMPLETED", 2, today.minus(2, DateTimeUnit.DAY).toString(), today.minus(1, DateTimeUnit.DAY).toString()))
-    add(TaskDto("2", "Implement login feature", "Use OAuth2.", "IN_PROGRESS", 2, today.minus(1, DateTimeUnit.DAY).toString(), null))
+//    add(
+//        TaskDto(
+//            "1",
+//            "Design database schema",
+//            null,
+//            "COMPLETED",
+//            2,
+//            today.minus(2, DateTimeUnit.DAY).toString(),
+//            today.minus(1, DateTimeUnit.DAY).toString(),
+//            Clock.System.now().toString()
+//        )
+//    )
+//    add(
+//        TaskDto(
+//            "2",
+//            "Implement login feature",
+//            "Use OAuth2.",
+//            "IN_PROGRESS",
+//            2,
+//            today.minus(1, DateTimeUnit.DAY).toString(),
+//            null,
+//            Clock.System.now().toString()
+//        )
+//    )
 }
 
 // This function CREATES and RETURNS the mock engine
@@ -42,7 +64,8 @@ fun createMockEngine(): MockEngine {
                             status = "IN_PROGRESS", // Server sets the default status
                             priority = requestDto.priority,
                             startDate = requestDto.startDate,
-                            endDate = null
+                            endDate = null,
+                            lastModified = Clock.System.now().toString()
                         )
 
                         // 3. Add the new task to our in-memory list.

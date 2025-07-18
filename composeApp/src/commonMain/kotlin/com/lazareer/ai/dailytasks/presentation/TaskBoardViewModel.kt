@@ -8,18 +8,20 @@ import com.lazareer.ai.dailytasks.domain.usecase.AddTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.DeleteTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.EditTaskUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.GetTasksUseCase
+import com.lazareer.ai.dailytasks.domain.usecase.SyncTasksUseCase
 import com.lazareer.ai.dailytasks.domain.usecase.UpdateTaskStatusUseCase
 import daily_tasks_ai.composeapp.generated.resources.Res
+import daily_tasks_ai.composeapp.generated.resources.error_network
 import daily_tasks_ai.composeapp.generated.resources.error_task_add
 import daily_tasks_ai.composeapp.generated.resources.error_task_delete
 import daily_tasks_ai.composeapp.generated.resources.error_task_update
-import daily_tasks_ai.composeapp.generated.resources.error_tasks_load
 import daily_tasks_ai.composeapp.generated.resources.task_add_success
 import daily_tasks_ai.composeapp.generated.resources.task_delete_success
 import daily_tasks_ai.composeapp.generated.resources.task_update_success
 import dev.icerock.moko.mvvm.viewmodel.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.*
@@ -30,24 +32,57 @@ class TaskBoardViewModel(
     private val deleteTaskUseCase: DeleteTaskUseCase,
     private val editTaskUseCase: EditTaskUseCase,
     private val getTasksUseCase: GetTasksUseCase,
+    private val syncTasksUseCase: SyncTasksUseCase,
     private val updateTaskStatusUseCase: UpdateTaskStatusUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(TaskBoardState())
     val state = _state.asStateFlow()
 
-    // We need to keep track of the currently displayed week/date range
-    private var currentViewStartDate: LocalDate
-    private var currentViewEndDate: LocalDate
+    private val allTasks = MutableStateFlow<List<Task>>(emptyList())
+    private val visibleDateRange = MutableStateFlow(calculateCurrentWeekRange())
 
     init {
-        // Default to the current week on initial load
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-        val dayOfWeek = today.dayOfWeek
-        // Calculate Monday of the current week (assuming week starts on Monday)
-        currentViewStartDate = today.minus(dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
-        currentViewEndDate = currentViewStartDate.plus(6, DateTimeUnit.DAY)
+        observeAllTasks()
+        syncTasks()
+    }
 
-        loadTasksForCurrentRange()
+    private fun observeAllTasks() {
+        viewModelScope.launch {
+            getTasksUseCase().combine(visibleDateRange) { tasks, dateRange ->
+                val (startDate, endDate) = dateRange
+                val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+                val dailyTasksMap = mutableMapOf<LocalDate, List<Task>>()
+                var currentDate = startDate
+
+                while (currentDate <= endDate) {
+                    val activeTasksForDay = tasks.filter { task ->
+                        isTaskVisibleOnDate(task, currentDate, today)
+                    }
+                    val sortedTasks = activeTasksForDay.sortedWith(
+                        compareBy<Task> { it.status.isTerminal() }
+                            .thenByDescending { it.priority }
+                    )
+                    dailyTasksMap[currentDate] = sortedTasks
+                    currentDate = currentDate.plus(1, kotlinx.datetime.DateTimeUnit.DAY)
+                }
+                dailyTasksMap
+            }.collect { groupedTasks ->
+                _state.update { it.copy(groupedTasks = groupedTasks, isLoading = false) }
+            }
+        }
+    }
+
+    fun syncTasks() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            syncTasksUseCase.invoke()
+                .onFailure { error ->
+                    // isLoading will be set to false in `observeTasks` after receiving data,
+                    // but we also need to set it in case of a synchronization error.
+                    _state.update { it.copy(isLoading = false) }
+                    showErrorMessage(error, Res.string.error_network)
+                }
+        }
     }
 
     private fun showErrorMessage(error: Throwable, fallbackResource: StringResource) {
@@ -55,37 +90,53 @@ class TaskBoardViewModel(
         showMessage(messageResource)
     }
 
-    private fun loadTasksForCurrentRange() {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-
-            getTasksUseCase(currentViewStartDate, currentViewEndDate)
-                .onSuccess { tasksMap ->
-                    _state.update { it.copy(isLoading = false, groupedTasks = tasksMap) }
-                }
-                .onFailure { error ->
-                    _state.update { it.copy(isLoading = false) }
-                    showMessage(Res.string.error_tasks_load)
-                }
+    private fun isTaskVisibleOnDate(task: Task, date: LocalDate, today: LocalDate): Boolean {
+        // A task is not visible before its start date.
+        if (date < task.startDate) {
+            return false
         }
-    }
 
-    // Public function to be called by the UI to refresh data
-    fun refreshTasks() {
-        loadTasksForCurrentRange()
+        return when (task.status) {
+            TaskStatus.IN_PROGRESS -> {
+                val isFutureTask = task.startDate > today
+                if (isFutureTask) {
+                    // A future task is only visible on its start date.
+                    date == task.startDate
+                } else {
+                    // A past or current task is visible up to and including today.
+                    date <= today
+                }
+            }
+
+            TaskStatus.COMPLETED,
+            TaskStatus.ABANDONED -> {
+                // A terminal task is only visible within its historical active range.
+                task.endDate != null && date <= task.endDate
+            }
+        }
     }
 
     // Example functions for UI to navigate between weeks
     fun loadNextWeek() {
-        currentViewStartDate = currentViewStartDate.plus(1, DateTimeUnit.WEEK)
-        currentViewEndDate = currentViewEndDate.plus(1, DateTimeUnit.WEEK)
-        loadTasksForCurrentRange()
+        val (currentStart, _) = visibleDateRange.value
+        val nextWeekStart = currentStart.plus(1, kotlinx.datetime.DateTimeUnit.WEEK)
+        visibleDateRange.value =
+            nextWeekStart to nextWeekStart.plus(6, kotlinx.datetime.DateTimeUnit.DAY)
     }
 
     fun loadPreviousWeek() {
-        currentViewStartDate = currentViewStartDate.minus(1, DateTimeUnit.WEEK)
-        currentViewEndDate = currentViewEndDate.minus(1, DateTimeUnit.WEEK)
-        loadTasksForCurrentRange()
+        val (currentStart, _) = visibleDateRange.value
+        val previousWeekStart = currentStart.minus(1, kotlinx.datetime.DateTimeUnit.WEEK)
+        visibleDateRange.value =
+            previousWeekStart to previousWeekStart.plus(6, kotlinx.datetime.DateTimeUnit.DAY)
+    }
+
+    private fun calculateCurrentWeekRange(): Pair<LocalDate, LocalDate> {
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val dayOfWeek = today.dayOfWeek
+        val startDate = today.minus(dayOfWeek.isoDayNumber - 1, kotlinx.datetime.DateTimeUnit.DAY)
+        val endDate = startDate.plus(6, kotlinx.datetime.DateTimeUnit.DAY)
+        return startDate to endDate
     }
 
     fun onTaskAction(task: Task, action: TaskAction, contextDate: LocalDate) {
@@ -104,10 +155,6 @@ class TaskBoardViewModel(
     private fun updateStatus(task: Task, newStatus: TaskStatus, contextDate: LocalDate) {
         viewModelScope.launch {
             updateTaskStatusUseCase(task, newStatus, contextDate)
-                .onSuccess {
-                    loadTasksForCurrentRange()
-                    showMessage(Res.string.task_update_success)
-                }
                 .onFailure { error ->
                     showErrorMessage(error = error, fallbackResource = Res.string.error_task_update)
                 }
@@ -118,8 +165,6 @@ class TaskBoardViewModel(
         viewModelScope.launch {
             deleteTaskUseCase(taskId)
                 .onSuccess {
-                    // On successful deletion, refresh the task board
-                    loadTasksForCurrentRange()
                     showMessage(Res.string.task_delete_success)
                 }
                 .onFailure { error ->
@@ -159,7 +204,6 @@ class TaskBoardViewModel(
     private fun handleSaveResult(result: Result<*>, isEditing: Boolean) {
         result.onSuccess {
             _state.update { it.copy(isEditorDialogVisible = false) }
-            loadTasksForCurrentRange()
 
             val successMessage = if (isEditing) {
                 Res.string.task_update_success

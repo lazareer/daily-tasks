@@ -43,4 +43,5 @@
     <string name="error_network">Wystąpił błąd sieci. Sprawdź połączenie.</string>
     <string name="error_task_not_found">Nie znaleziono podanego zadania.</string>
     <string name="error_validation">Wprowadzono nieprawidłowe dane.</string>
+    <string name="error_database">Wystąpił błąd lokalnej bazy danych.</string>
 </resources>

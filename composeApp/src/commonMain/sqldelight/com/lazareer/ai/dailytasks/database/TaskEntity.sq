@@ -1,0 +1,87 @@
+IMPORT com.lazareer.ai.dailytasks.domain.model.TaskStatus;
+IMPORT com.lazareer.ai.dailytasks.data.local.BooleanFlag;
+
+-- Table definition for tasks
+CREATE TABLE TaskEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT,
+    status TEXT AS TaskStatus NOT NULL, -- IN_PROGRESS, COMPLETED, ABANDONED
+    priority INTEGER NOT NULL,
+    startDate TEXT NOT NULL,
+    endDate TEXT,
+
+    -- "Dirty" flag: 1 (true) if the task has been modified locally
+    -- and is waiting to be sent to the server. 0 (false) otherwise.
+    isDirty INTEGER AS BooleanFlag NOT NULL DEFAULT 0,
+    
+    -- "Deleted" flag: 1 (true) if the task has been deleted locally.
+    -- Instead of deleting the record from the database, we mark it to send a DELETE request.
+    isDeleted INTEGER AS BooleanFlag NOT NULL DEFAULT 0,
+    
+    -- Version/timestamp of the last modification from the server.
+    -- Key for conflict resolution (e.g., "last write wins").
+    lastModified TEXT NOT NULL
+);
+
+-- Definition of adapters for custom types
+-- SQLDelight must know how to convert between the database type (TEXT) and the Kotlin type (TaskStatus).
+-- We will define them in Kotlin code.
+
+-- --- QUERIES ---
+
+selectAllTasks:
+SELECT * FROM TaskEntity;
+
+selectTaskById:
+SELECT * FROM TaskEntity WHERE id = ?;
+
+insertTask:
+INSERT OR REPLACE INTO TaskEntity(
+    id,
+    title,
+    description,
+    status,
+    priority,
+    startDate,
+    endDate,
+    isDirty,
+    isDeleted,
+    lastModified
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectAllVisibleTasks:
+SELECT * FROM TaskEntity WHERE isDeleted = 0;
+
+updateTask:
+UPDATE TaskEntity SET
+    title = :title,
+    description = :description,
+    status = :status,
+    priority = :priority,
+    startDate = :startDate,
+    endDate = :endDate,
+    isDirty = :isDirty,
+    lastModified = :lastModified
+WHERE id = :id;
+
+markAsDeleted:
+UPDATE TaskEntity SET isDeleted = 1, isDirty = 1, lastModified = ? WHERE id = ?;
+
+clearDatabase:
+DELETE FROM TaskEntity;
+
+selectDirtyTasks:
+SELECT * FROM TaskEntity WHERE isDirty = 1 AND isDeleted = 0;
+
+selectDeletedTasks:
+SELECT * FROM TaskEntity WHERE isDeleted = 1;
+
+-- Mark as “clean” after successful synchronization
+markAsClean:
+UPDATE TaskEntity SET isDirty = 0, lastModified = ? WHERE id = ?;
+
+-- Physically delete after successful synchronization
+deletePermanently:
+DELETE FROM TaskEntity WHERE id = ?;

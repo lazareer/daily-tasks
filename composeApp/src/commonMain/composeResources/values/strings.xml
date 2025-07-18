@@ -45,4 +45,5 @@
     <string name="error_network">A network error occurred. Please check your connection.</string>
     <string name="error_task_not_found">The specified task could not be found.</string>
     <string name="error_validation">Invalid data provided.</string>
+    <string name="error_database">A local database error occurred.</string>
 </resources>

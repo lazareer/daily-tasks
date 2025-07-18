@@ -41,6 +41,7 @@ import daily_tasks_ai.composeapp.generated.resources.button_mark_abandoned
 import daily_tasks_ai.composeapp.generated.resources.button_edit
 import daily_tasks_ai.composeapp.generated.resources.button_delete
 import daily_tasks_ai.composeapp.generated.resources.restore_task
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -171,6 +172,7 @@ private fun TaskItemPreview() {
                 description = null,
                 startDate = LocalDate(2023, 1, 1),
                 endDate = null,
+                lastModified = Clock.System.now().toString(),
             ),
             onAction = { },
         )
@@ -182,7 +184,8 @@ private fun TaskItemPreview() {
                 priority = 1,
                 description = null,
                 startDate = LocalDate(2023, 1, 1),
-                endDate = null
+                endDate = null,
+                lastModified = Clock.System.now().toString(),
             ),
             onAction = { },
         )
@@ -194,7 +197,8 @@ private fun TaskItemPreview() {
                 priority = 2,
                 description = null,
                 startDate = LocalDate(2023, 1, 1),
-                endDate = null
+                endDate = null,
+                lastModified = Clock.System.now().toString(),
             ),
             onAction = { },
         )
